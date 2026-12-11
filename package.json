@@ -1,0 +1,9 @@
+{
+  "name": "dshre",
+  "version": "1.0.0",
+  "description": "Same-step retries and reply regeneration for DeepSeek Harness",
+  "type": "module",
+  "files": ["cordis.bundle.yml", "cordis.patch.example.yml", "plugins/"],
+  "engines": { "dsh": ">=0.2.2-rc.1 <0.3.0-0" },
+  "dsh": { "bundle": { "patch": "./cordis.bundle.yml" } }
+}

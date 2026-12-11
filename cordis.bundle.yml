@@ -1,0 +1,5 @@
+- insert:
+    - id: dsh-upstream-step-retry
+      name: ./plugins/dsh-upstream-step-retry/index.js
+    - id: dsh-step-regenerate
+      name: ./plugins/dsh-step-regenerate/index.js

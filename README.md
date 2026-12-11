@@ -2,22 +2,31 @@
 
 Retry plugins for DeepSeek Harness (DSH). Resume a failed model request in place, or generate a new reply from an existing turn and choose which version to continue with.
 
-## Install on DSH NEXT Desktop
+## Install in your active profile
 
-The plugins use the DSH NEXT runtime and its V4 session format. The instructions below are for Windows and the default desktop profile.
+DSHRe requires a web-enabled DSH profile and the V4 session format. Identify the DSH home and profile used by the app you want to change. A CLI launched with `dsh web` normally uses the `web` profile. DSH NEXT Desktop can use `desktop`. Desktop launchers can use a separate DSH home, so check the app's diagnostics or the launcher's `DSH_HOME` and `--profile` settings before editing files.
 
-1. Clone the repository into the DSH plugin directory from PowerShell:
+### Install with the DSH CLI
 
-   ```powershell
-   $dshRoot = Join-Path $env:USERPROFILE '.dsh'
-   $pluginRoot = Join-Path $dshRoot 'plugins'
-   New-Item -ItemType Directory -Force -Path $pluginRoot | Out-Null
-   git clone https://github.com/GRAY-XY/DSHRe.git (Join-Path $pluginRoot 'DSHRe')
-   notepad (Join-Path $dshRoot 'profiles/desktop/cordis.patch.yml')
-   ```
+Run this in an external terminal using the CLI and `DSH_HOME` that match the running app. Replace `web` with the active profile name when it differs.
 
-2. Append the block from [cordis.patch.example.yml](cordis.patch.example.yml) to `profiles/desktop/cordis.patch.yml`. Replace any existing entries for older builds of these retry plugins before adding the new block. Keep the rest of your profile as it is.
-3. Save the file and restart DSH NEXT. If your profile uses a different DSH home or clone location, adjust the two plugin paths relative to the profile directory.
+```sh
+dsh plugin --profile web add github:GRAY-XY/DSHRe
+```
+
+Use one installation method per profile. If you previously added DSHRe by editing `cordis.patch.yml`, remove those two entries when switching to the bundle. Replace any older standalone DSHRe retry entries as well.
+
+### Install from a checkout
+
+1. Clone the repository into `DSH_HOME/plugins/DSHRe`, where `DSH_HOME` is the active data directory, such as `~/.dsh` when using the default CLI home. On macOS or Linux with the default CLI home, run `git clone https://github.com/GRAY-XY/DSHRe.git "$HOME/.dsh/plugins/DSHRe"`. On Windows with the default home, use `git clone https://github.com/GRAY-XY/DSHRe.git (Join-Path $env:USERPROFILE '.dsh/plugins/DSHRe')` in PowerShell.
+2. Back up the active profile's `cordis.patch.yml`, then append the block from [cordis.patch.example.yml](cordis.patch.example.yml) to `DSH_HOME/profiles/<profile>/cordis.patch.yml`. The example paths are relative to that file. Adjust them if the checkout lives elsewhere.
+
+### Activate and verify
+
+1. Restart the Harness from its desktop launcher or relaunch it from an external terminal with its usual command. An agent running inside DSH disconnects if it stops the server hosting its own conversation. Refresh the browser after the Harness is listening again.
+2. Check the Plugins page for `dsh-upstream-step-retry` and `dsh-step-regenerate`. Open a normal model-backed conversation, send a short message, and look for **Retry this turn** after the reply ends. **Retry this step** appears only for a retryable failed or interrupted step.
+
+If the page stays on **Reconnecting**, start the Harness from its launcher or the original terminal. If startup fails after the configuration change, restore the backed-up patch or remove the bundle with `dsh plugin --profile web remove dshre` using the active profile name. Start again and check the first startup error. Share the DSH version, profile name, and a redacted error excerpt when reporting a problem.
 
 ## Retry a request that is still running
 
